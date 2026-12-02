@@ -1,0 +1,21 @@
+{
+  "start_date": "2026-11-23",
+  "days": 2,
+  "batches": [
+    {
+      "batch_id": "batch-001",
+      "file": "batch-001.jsonl",
+      "available_at": "2026-11-23T07:50:00Z"
+    },
+    {
+      "batch_id": "batch-002",
+      "file": "batch-002.jsonl",
+      "available_at": "2026-11-23T09:00:00Z"
+    },
+    {
+      "batch_id": "batch-003",
+      "file": "batch-003.jsonl",
+      "available_at": "2026-11-23T21:10:00Z"
+    }
+  ]
+}

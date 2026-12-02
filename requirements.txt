@@ -1,0 +1,5 @@
+pyspark==4.0.1
+delta-spark==4.0.0
+py4j==0.10.9.9
+matplotlib==3.10.8
+notebook==7.4.7

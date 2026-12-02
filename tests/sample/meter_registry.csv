@@ -1,0 +1,3 @@
+meter_id,building_id,building_type,high_kwh_threshold
+M01,B01,Library,20
+M02,B02,Engineering Lab,25

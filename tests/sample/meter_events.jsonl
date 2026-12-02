@@ -1,0 +1,9 @@
+{"event_id":"reference-10","meter_id":"M01","interval_start":"2026-11-23T07:00:00Z","received_at":"2026-11-23T07:35:00Z","kwh":10,"revision":1}
+{"event_id":"reference-12","meter_id":"M01","interval_start":"2026-11-23T07:15:00Z","received_at":"2026-11-23T07:35:00Z","kwh":12,"revision":1}
+{"event_id":"other-building","meter_id":"M02","interval_start":"2026-11-23T07:00:00Z","received_at":"2026-11-23T07:35:00Z","kwh":5,"revision":1}
+{"event_id":"reference-10","meter_id":"M01","interval_start":"2026-11-23T07:00:00Z","received_at":"2026-11-23T07:35:00Z","kwh":10,"revision":1}
+{"event_id":"reference-negative","meter_id":"M01","interval_start":"2026-11-23T07:30:00Z","received_at":"2026-11-23T08:00:00Z","kwh":-4,"revision":1}
+{"event_id":"reference-16","meter_id":"M01","interval_start":"2026-11-23T07:15:00Z","received_at":"2026-11-23T08:01:00Z","kwh":16,"revision":3}
+{"event_id":"older-revision","meter_id":"M01","interval_start":"2026-11-23T07:15:00Z","received_at":"2026-11-23T21:00:00Z","kwh":12,"revision":2}
+{"event_id":"conflicting-revision","meter_id":"M01","interval_start":"2026-11-23T07:15:00Z","received_at":"2026-11-23T21:00:00Z","kwh":40,"revision":3}
+{"event_id":"reference-late-24","meter_id":"M01","interval_start":"2026-11-23T07:45:00Z","received_at":"2026-11-23T21:00:00Z","kwh":24,"revision":1}
