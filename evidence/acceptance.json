@@ -1,0 +1,168 @@
+{
+  "correction": {
+    "status": "PASS",
+    "before_batch_002": {
+      "total_kwh": 22.0,
+      "accepted_intervals": 2,
+      "coverage_pct": 2.0833,
+      "spike_intervals": 0
+    },
+    "after_batch_002": {
+      "total_kwh": 26.0,
+      "accepted_intervals": 2,
+      "coverage_pct": 2.0833,
+      "spike_intervals": 0
+    },
+    "unaffected_building_before_and_after": {
+      "total_kwh": 5.0,
+      "accepted_intervals": 1,
+      "coverage_pct": 1.0417,
+      "spike_intervals": 0
+    },
+    "revision_after_older_and_conflicting_records": {
+      "meter_id": "M01",
+      "interval_start": "2026-11-23T07:15:00.000000Z",
+      "received_at": "2026-11-23T08:01:00.000000Z",
+      "available_at": "2026-11-23T09:00:00.000000Z",
+      "kwh": 16.0,
+      "revision": 3,
+      "event_id": "reference-16",
+      "batch_id": "batch-002",
+      "source_line": 3
+    }
+  },
+  "late_arrival": {
+    "status": "PASS",
+    "original_day_before": {
+      "total_kwh": 26.0,
+      "accepted_intervals": 2,
+      "coverage_pct": 2.0833,
+      "spike_intervals": 0
+    },
+    "original_day_after": {
+      "total_kwh": 50.0,
+      "accepted_intervals": 3,
+      "coverage_pct": 3.125,
+      "spike_intervals": 1
+    },
+    "arrival_day_after": {
+      "total_kwh": null,
+      "accepted_intervals": 0,
+      "coverage_pct": 0.0,
+      "spike_intervals": 0
+    }
+  },
+  "invalid_record": {
+    "status": "PASS",
+    "quarantine": {
+      "batch_id": "batch-002",
+      "source_line": 2,
+      "event_id": "reference-negative",
+      "reason": "negative_kwh"
+    },
+    "original_day": {
+      "total_kwh": 26.0,
+      "accepted_intervals": 2,
+      "coverage_pct": 2.0833,
+      "spike_intervals": 0
+    }
+  },
+  "four_interval_reference": {
+    "status": "PASS",
+    "total_kwh": 50.0,
+    "coverage_pct": 75.0,
+    "spike_intervals": 1,
+    "quarantined_reference_records": 1
+  },
+  "no_future_leakage": {
+    "status": "PASS",
+    "before": {
+      "building_id": "B01",
+      "meter_id": "M01",
+      "prediction_at": "2026-11-23T08:00:00.000000Z",
+      "last_known_kwh": 12.0,
+      "last_known_interval_start": "2026-11-23T07:15:00.000000Z",
+      "four_interval_avg_kwh": 11.0,
+      "four_interval_readings": 2,
+      "is_operating_hours": true
+    },
+    "after": {
+      "building_id": "B01",
+      "meter_id": "M01",
+      "prediction_at": "2026-11-23T08:00:00.000000Z",
+      "last_known_kwh": 12.0,
+      "last_known_interval_start": "2026-11-23T07:15:00.000000Z",
+      "four_interval_avg_kwh": 11.0,
+      "four_interval_readings": 2,
+      "is_operating_hours": true
+    }
+  },
+  "replay": {
+    "status": "PASS",
+    "completed_batches": [
+      "batch-001",
+      "batch-002",
+      "batch-003"
+    ],
+    "new_logical_readings": 0,
+    "total_before_and_after": 50.0,
+    "spike_intervals_before_and_after": 1,
+    "duplicate_in_batch_002": 1,
+    "reapplied_batch_003_plan": true
+  },
+  "resume": {
+    "status": "PASS",
+    "resumed_after": "batch-001",
+    "completed_batches": [
+      "batch-001",
+      "batch-002",
+      "batch-003"
+    ],
+    "matching_outputs": [
+      "Silver current",
+      "Silver history",
+      "quarantine",
+      "Gold daily",
+      "features",
+      "batch reports"
+    ]
+  },
+  "batch_reports": [
+    {
+      "batch_id": "batch-001",
+      "available_at": "2026-11-23T07:50:00Z",
+      "events_received": 3,
+      "duplicates": 0,
+      "rejected": 0,
+      "conflicts": 0,
+      "new_readings": 3,
+      "corrected_readings": 0,
+      "late_readings": 2,
+      "accepted_revisions": 3
+    },
+    {
+      "batch_id": "batch-002",
+      "available_at": "2026-11-23T09:00:00Z",
+      "events_received": 3,
+      "duplicates": 1,
+      "rejected": 1,
+      "conflicts": 0,
+      "new_readings": 0,
+      "corrected_readings": 1,
+      "late_readings": 1,
+      "accepted_revisions": 1
+    },
+    {
+      "batch_id": "batch-003",
+      "available_at": "2026-11-23T21:10:00Z",
+      "events_received": 3,
+      "duplicates": 0,
+      "rejected": 1,
+      "conflicts": 1,
+      "new_readings": 1,
+      "corrected_readings": 0,
+      "late_readings": 2,
+      "accepted_revisions": 2
+    }
+  ]
+}

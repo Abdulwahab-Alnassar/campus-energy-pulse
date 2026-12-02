@@ -60,8 +60,11 @@ The replay clock is the successful availability time assigned to a simulated bat
 
 ## Evidence and review
 
+The evidence was generated from source commit [`bbf3618`](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse/commit/bbf36181d563f962e1a676644df3d79e875e6fec). The demo processed 1,877 messages into 1,873 current valid readings, 21 building-day rows, and 504 feature rows. Two demo messages went to quarantine.
+
 - [Acceptance results](evidence/acceptance.json) show the six passing scenarios and the four-interval reference result.
-- [Daily report and coverage chart](evidence/daily_coverage.png) use the simulated week's actual outputs.
+- [Daily report](evidence/building_energy_daily.json) and [coverage chart](evidence/daily_coverage.png) show the simulated week's actual outputs.
+- [Batch reports](evidence/batch_reports.json), [feature sample](evidence/energy_features_sample.json), [quarantine sample](evidence/quarantine_sample.json), and [spike trace](evidence/trace.json) show how the indicators were produced.
 - [Field dictionary](DATA_DICTIONARY.md) covers the tables, counts and keys.
 - [شرح المشروع خطوة بخطوة](LEARNING_AR.md) walks through one reading, including the change to the daily total and the unchanged historical feature.
 

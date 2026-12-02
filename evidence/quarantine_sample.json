@@ -1,0 +1,14 @@
+[
+  {
+    "batch_id": "batch-001",
+    "source_line": 10,
+    "event_id": "invalid-negative",
+    "reason": "negative_kwh"
+  },
+  {
+    "batch_id": "batch-004",
+    "source_line": 3,
+    "event_id": "conflict-M01",
+    "reason": "revision_conflict"
+  }
+]

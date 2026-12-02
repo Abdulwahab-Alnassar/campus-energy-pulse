@@ -1,0 +1,36 @@
+{
+  "gold": {
+    "building_id": "B01",
+    "local_date": "2026-11-23",
+    "building_type": "Library",
+    "total_kwh": 1219.331,
+    "accepted_intervals": 94,
+    "spike_intervals": 22,
+    "expected_intervals": 96,
+    "coverage_pct": 97.9167,
+    "is_partial": true,
+    "coverage_status": "partial"
+  },
+  "silver": {
+    "meter_id": "M01",
+    "interval_start": "2026-11-23T07:00:00.000000Z",
+    "received_at": "2026-11-29T21:20:00.000000Z",
+    "available_at": "2026-11-29T21:23:00.000000Z",
+    "kwh": 36.0,
+    "revision": 2,
+    "event_id": "correction-M01",
+    "batch_id": "batch-004",
+    "source_line": 1,
+    "building_id": "B01",
+    "building_type": "Library",
+    "high_kwh_threshold": 18.0
+  },
+  "bronze": {
+    "batch_id": "batch-004",
+    "event_source": "batch-004.jsonl",
+    "source_line": 1,
+    "available_at": "2026-11-29T21:23:00Z",
+    "received_at": "2026-11-29T21:20:00Z",
+    "raw_payload": "{\"event_id\":\"correction-M01\",\"meter_id\":\"M01\",\"interval_start\":\"2026-11-23T07:00:00Z\",\"received_at\":\"2026-11-29T21:20:00Z\",\"kwh\":36,\"revision\":2}"
+  }
+}

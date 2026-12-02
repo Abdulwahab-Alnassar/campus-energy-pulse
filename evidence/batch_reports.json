@@ -1,0 +1,50 @@
+[
+  {
+    "batch_id": "batch-001",
+    "available_at": "2026-11-25T09:35:00Z",
+    "events_received": 703,
+    "duplicates": 1,
+    "rejected": 1,
+    "conflicts": 0,
+    "new_readings": 701,
+    "corrected_readings": 0,
+    "late_readings": 0,
+    "accepted_revisions": 701
+  },
+  {
+    "batch_id": "batch-002",
+    "available_at": "2026-11-27T09:34:00Z",
+    "events_received": 516,
+    "duplicates": 0,
+    "rejected": 0,
+    "conflicts": 0,
+    "new_readings": 516,
+    "corrected_readings": 0,
+    "late_readings": 0,
+    "accepted_revisions": 516
+  },
+  {
+    "batch_id": "batch-003",
+    "available_at": "2026-11-29T21:07:00Z",
+    "events_received": 655,
+    "duplicates": 0,
+    "rejected": 0,
+    "conflicts": 0,
+    "new_readings": 655,
+    "corrected_readings": 0,
+    "late_readings": 0,
+    "accepted_revisions": 655
+  },
+  {
+    "batch_id": "batch-004",
+    "available_at": "2026-11-29T21:23:00Z",
+    "events_received": 3,
+    "duplicates": 0,
+    "rejected": 1,
+    "conflicts": 1,
+    "new_readings": 1,
+    "corrected_readings": 1,
+    "late_readings": 2,
+    "accepted_revisions": 2
+  }
+]
