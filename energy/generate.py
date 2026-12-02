@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import random
+from bisect import bisect_right
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -75,6 +76,8 @@ def generate_demo(directory, seed=214):
     start = datetime.combine(START, time.min, RIYADH)
     days = 7
     groups = [[], [], []]
+    # End two batches at 12:30 local so the 13:00 feature window has known readings.
+    boundaries = ((2, 50), (4, 50))
     for day in range(days):
         for slot in range(96):
             interval = start + timedelta(days=day) + slot * INTERVAL
@@ -89,7 +92,8 @@ def generate_demo(directory, seed=214):
                 base = 0.70 if operating else 0.25
                 kwh = round(threshold * max(0, base + rng.uniform(-0.15, 0.55)), 3)
                 arrived = interval + INTERVAL + timedelta(minutes=rng.randint(1, 6))
-                groups[min(day // 3, 2)].append(event(f"{meter}-{day}-{slot}", meter, interval, arrived, kwh))
+                batch_index = bisect_right(boundaries, (day, slot))
+                groups[batch_index].append(event(f"{meter}-{day}-{slot}", meter, interval, arrived, kwh))
     original = next(row for row in groups[0] if row["event_id"] == "M01-0-40")
     groups[0].append(original.copy())
     groups[0].append(event("invalid-negative", "M03", start + INTERVAL, start + timedelta(hours=1), -4))
