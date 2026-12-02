@@ -1,9 +1,13 @@
 """PySpark and Delta operations for the pipeline's Silver, Gold and feature tables."""
 
+import hashlib
 import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.request import urlopen
 from datetime import datetime, time, timedelta
 
-from delta import DeltaTable, configure_spark_with_delta_pip
+from delta import DeltaTable
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import TimestampType
@@ -20,6 +24,34 @@ SCHEDULE_SCHEMA = "building_id string, weekday int, open_local string, close_loc
 READING_KEY = ("meter_id", "interval_start")
 REVISION_KEY = (*READING_KEY, "revision")
 DAY_KEY = ("building_id", "local_date")
+DELTA_VERSION = "4.0.0"
+DELTA_ARTIFACTS = {
+    "delta-spark_2.13": "538511702aae0ef6973a6a70af3d4543c9009f8edbed786a00737e2d3cd7f04e",
+    "delta-storage": "9bdb9fb450f1e119eba53feb427f331b0d09072d26485b8273883ad72c9a2e1d",
+}
+
+
+def delta_jars():
+    supplied = os.environ.get("CAMPUS_ENERGY_DELTA_JARS")
+    if supplied:
+        return supplied
+    cache = Path.home() / ".cache" / "campus-energy-pulse"
+    cache.mkdir(parents=True, exist_ok=True)
+    files = []
+    for artifact, digest in DELTA_ARTIFACTS.items():
+        filename = f"{artifact}-{DELTA_VERSION}.jar"
+        path = cache / filename
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            url = f"https://repo.maven.apache.org/maven2/io/delta/{artifact}/{DELTA_VERSION}/{filename}"
+            with urlopen(url, timeout=60) as response:
+                contents = response.read()
+            if hashlib.sha256(contents).hexdigest() != digest:
+                raise RuntimeError(f"Delta JAR checksum mismatch: {filename}")
+            with NamedTemporaryFile(dir=cache, delete=False) as temporary:
+                temporary.write(contents)
+            os.replace(temporary.name, path)
+        files.append(str(path))
+    return ",".join(files)
 
 
 def spark_session():
@@ -31,15 +63,10 @@ def spark_session():
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", "2")
         .config("spark.databricks.delta.snapshotPartitions", "2")
+        .config("spark.jars", delta_jars())
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
     )
-    local_jars = os.environ.get("CAMPUS_ENERGY_DELTA_JARS")
-    if local_jars:
-        builder = builder.config("spark.jars", local_jars)
-    else:
-        builder.config("spark.jars.repositories", "https://repo.maven.apache.org/maven2")
-        builder = configure_spark_with_delta_pip(builder)
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("ERROR")
     return spark
