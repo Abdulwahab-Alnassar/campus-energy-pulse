@@ -1,68 +1,87 @@
 # Campus Energy Pulse | نبض الحرم
 
-A PySpark and Delta Lake pipeline that turns simulated campus meter readings into daily energy reports and features for next-hour forecasting. It handles duplicates, late arrivals, and corrections while keeping the source record traceable.
+A PySpark and Delta Lake pipeline that turns simulated campus electricity readings into daily building reports and point-in-time features for next-hour forecasting.
 
-**Abdulwahab Alnassar** · SDAIA Academy · Modern Data Engineering for AI Systems (SDA-DSC-214)
+**Abdulwahab Alnassar** · SDAIA Academy · Modern Data Engineering for AI Systems
 
-[Notebook and outputs](Campus_Energy_Pulse.ipynb) · [Run instructions](#run-the-project) · [Acceptance results](evidence/acceptance.json) · [الشرح بالعربي](LEARNING_AR.md)
+[![Run in Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](#run-in-colab)
 
-![Daily electricity use and meter coverage for the Library and Administration buildings](evidence/daily_coverage.png)
+[Executed notebook](Campus_Energy_Pulse.ipynb) · [Run instructions](#run-the-project) · [Acceptance results](evidence/acceptance.json) · [الشرح بالعربي](LEARNING_AR.md)
 
-The chart shows recorded consumption alongside coverage. On 27 November the Administration building had no accepted readings, so its energy series has a gap and its coverage is 0%.
+![Campus Energy Pulse dashboard showing the run totals and daily energy and meter coverage for the Library and Administration buildings](evidence/daily_coverage.png)
 
-## Results
+The Administration building had zero coverage on 27 November, so its energy series has a gap that day. Below 100% coverage, the daily total reflects only the readings that arrived and passed validation. [Daily report](evidence/building_energy_daily.json)
 
-The demo covers seven days and three buildings, with one meter per building and a reading every 15 minutes.
+## Project overview
 
-| Output | Result |
-| --- | ---: |
-| Raw messages across four batches | 1,877 |
-| Valid intervals in Silver | 1,873 |
-| Quarantined messages | 2 |
-| Daily building reports | 21 |
-| Hourly feature rows | 504 |
+The fictional facilities team needs to see which buildings use the most electricity, where consumption spiked, and how complete the readings were. The pipeline combines simulated meter events, a building registry, and operating schedules. The demo covers **three buildings, one meter per building, and seven days**. Each reading measures kWh consumed during one 15-minute interval.
 
-The [spike trace](evidence/trace.json) follows a 36 kWh Library reading from the Gold daily report to Silver revision 2, then to the first line of Bronze batch 004.
+## Key results
 
-## Acceptance tests
+### Correction and late arrival
 
-| Scenario | What the run verified |
+The final demo batch corrected one Library reading and supplied one missing interval for 23 November in Riyadh. The notebook compares the two Delta versions of the daily report.
+
+| Library daily report | Before batch 004 | After batch 004 |
+| --- | ---: | ---: |
+| Recorded energy | 1,174.579 kWh | 1,219.331 kWh |
+| Accepted intervals | 93 of 96 | 94 of 96 |
+| Spike intervals | 20 | 22 |
+
+One spike traces from the Gold daily report to a **36 kWh** Library reading in Silver, then to line 1 of Bronze batch 004. The separate reference test isolates the effect of the correction. [Spike trace](evidence/trace.json) · [Batch reports](evidence/batch_reports.json)
+
+### Features for forecasting
+
+The demo produced **504 hourly feature rows**, keyed by meter and prediction time. Each row includes the last known reading, the average and count of available readings across the previous four intervals, and the operating-hours flag from the schedule. Both the interval end and the revision's batch availability must be at or before the prediction time. [Feature sample](evidence/energy_features_sample.json)
+
+### Acceptance tests
+
+| Scenario | Verified result |
 | --- | --- |
-| Batch replay | Reapplying the batch added zero logical readings and kept the total and spike count unchanged. |
-| Checkpoint resume | Resuming after the first batch matched the complete run across the tables and batch reports. |
-| Correction | Replacing 12 with 16 kWh raised the building total from 22 to 26 kWh. The other building stayed the same. An older or conflicting revision left the accepted value intact. |
-| Late arrival | A reading received the next day raised the original day's coverage from 2/96 to 3/96. The arrival day stayed empty. |
-| Invalid reading | The −4 kWh reading went to quarantine with reason `negative_kwh` and was excluded from total and coverage. |
-| No future leakage | The 11:00 feature average stayed 11 kWh after the correction and late arrival. |
+| Replay the same batch | Zero additional readings. The 50 kWh total and one spike remained the same. |
+| Resume from a checkpoint | Resuming after batch 001 matched a fresh run across Silver, Gold, features, quarantine, and batch reports. |
+| Correct a reading | The target building went from 22 to 26 kWh. The other building stayed at 5 kWh. Older and conflicting revisions left the accepted 16 kWh reading intact. |
+| Handle a late arrival | The original day's coverage went from 2/96 to 3/96. The arrival day still had zero accepted readings. |
+| Quarantine an invalid reading | The −4 kWh reading was flagged as `negative_kwh` and excluded from the total and coverage. |
+| Prevent future leakage | The entire 11:00 Riyadh feature row stayed the same after the correction and late arrival, including its 11 kWh average. |
 
-The guide's four-interval example finished at **50 kWh, 75% window coverage, and one spike**. Daily coverage uses 96 expected intervals, so those same three accepted readings give 3.125% coverage for the full day. [Recorded acceptance output](evidence/acceptance.json)
+The guide's four-interval example produced **50 kWh, 75% window coverage, one spike, and one quarantined record**. The same three accepted intervals give **3.125%** coverage across a full 96-interval day. [Recorded acceptance results](evidence/acceptance.json) · [Demo quarantine](evidence/quarantine_sample.json)
 
-## Pipeline
+## Technical pipeline
 
 ```mermaid
 flowchart TD
-    E["Simulated JSONL events"] --> B["Bronze raw events"]
-    R["Registry and schedule"] --> S["Silver validation and revisions"]
+    E["JSONL meter events"] --> B["Bronze raw events"]
+    R["Meter registry"] --> S["Silver validation and revisions"]
     B --> S
     S --> C["Silver current readings"]
-    C --> G["Gold daily indicators"]
     S --> Q["Quarantine and batch reports"]
     S --> F["Point-in-time features"]
-    R --> F
+    H["Operating schedules"] --> F
+    C --> G["Gold daily indicators"]
 ```
 
-- **Bronze** preserves the original payload, source line, batch ID and receive time. The checkpoint records completed batches after their outputs are saved.
-- **Silver** uses `meter_id + interval_start` as the reading key. Delta merges keep the highest valid revision and record when each revision first became available. An equal revision with a different value goes to quarantine.
-- **Gold** updates the affected building and local day. A spike exceeds the building's threshold. Metering runs around the clock, so each day expects 96 readings and incomplete totals are flagged.
-- **Features** use only completed intervals and revisions available by the prediction time. They include the last known kWh, the four-interval average, the number of readings in that window and the operating-hours flag.
+- **Bronze** records the original payload, source line, batch ID, and receive time. A checkpoint records completed batches after the results have been saved.
+- **Silver** applies Delta merges on `meter_id + interval_start`. It keeps the highest valid revision, tracks when each revision became available, and quarantines conflicting values at the same revision.
+- **Gold** updates the affected building and local day. Each day expects 96 quarter-hour readings, including outside operating hours. A spike exceeds the building-specific kWh threshold.
+- **Time and scope** · Seed 214 reproduces the demo. The 15-minute cadence matches the meters. Spark stores and compares times in UTC. Daily reports and schedules use `Asia/Riyadh`. The project covers simulated data and feature preparation. Model training and deployment are outside the project scope.
 
-The simulator uses seed 214 and 15-minute intervals to match the meter cadence. Spark stores timestamps in UTC. Reporting dates and published opening hours use `Asia/Riyadh`. The scope covers data preparation for forecasting with simulated data.
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| [Campus_Energy_Pulse.ipynb](Campus_Energy_Pulse.ipynb) | Main notebook with captured outputs, the dashboard, and Delta-version comparison. |
+| [energy/](energy/) | Data generator, batch runner, validation rules, and Spark table logic. |
+| [tests/](tests/) | Python rule tests, acceptance runner, and a small hand-checkable fixture. |
+| [evidence/](evidence/) | Main outputs, acceptance results, dashboard, and Gold-to-Bronze trace. |
+| [DATA_DICTIONARY.md](DATA_DICTIONARY.md) | Table fields, units, keys, and counting rules. |
+| [requirements.txt](requirements.txt) | Pinned project dependencies. |
 
 ## Run the project
 
-### Locally
+### Run locally
 
-Use Python 3.12 and Java 17 or 21 on Linux, macOS or WSL. The first Spark run downloads the pinned Delta Lake JARs from Maven Central.
+Use Python 3.12 and Java 17 or 21 on Linux, macOS, or WSL. The first Spark run downloads the pinned Delta Lake JARs from Maven Central.
 
 ```bash
 git clone https://github.com/Abdulwahab-Alnassar/campus-energy-pulse.git
@@ -73,11 +92,11 @@ python -m pip install -r requirements.txt notebook==7.4.7
 jupyter notebook Campus_Energy_Pulse.ipynb
 ```
 
-Run the notebook from top to bottom. It generates the input, runs the four batches, builds the report and features, and saves its outputs under `work/notebook-evidence/`. A rerun with the same inputs resumes from the checkpoint.
+Run the notebook from top to bottom. It generates the input, processes four batches, builds the reports and features, and saves outputs under `work/notebook-evidence/`. A run with the same inputs uses the saved checkpoint.
 
-### In Google Colab
+### Run in Colab
 
-Download the repository ZIP using **Code → Download ZIP**. Open the extracted `Campus_Energy_Pulse.ipynb` in Colab and upload `campus-energy-pulse-main.zip` to the Colab session using the Files panel. Run this setup cell first, then run the project cells in order. Use a runtime with Python 3.12 and Java 17 or 21.
+With access to this private repository, use **Code → Download ZIP**. Extract a copy locally and open `Campus_Energy_Pulse.ipynb` in Colab. Upload the original `campus-energy-pulse-main.zip` to the Colab session using the Files panel, then run this setup cell before the notebook cells.
 
 ```python
 !unzip -oq /content/campus-energy-pulse-main.zip -d /content
@@ -86,28 +105,21 @@ Download the repository ZIP using **Code → Download ZIP**. Open the extracted 
 !java -version
 ```
 
-If the runtime has an older Java version, install Java 17 and set `JAVA_HOME` before starting Spark.
+Use a runtime with Python 3.12 and Java 17 or 21. If needed, install Java 17 and set `JAVA_HOME` before starting Spark.
 
-### Re-run the tests
+### Verify the acceptance results
 
-From the repository root in the same Python environment, use a fresh acceptance work directory for each run.
+Run from the repository root with the same dependencies. Use a fresh acceptance output directory for each run.
 
 ```bash
 python -m unittest tests.test_rules -v
 python -m tests.acceptance --work work/acceptance-run --evidence work/acceptance.json
 ```
 
-For a command-line demo, run `python -m energy.generate work/demo-source` followed by `python -m energy.pipeline work/demo-source work/demo-run`.
+## Training-program attribution
 
-## Files and evidence
+**Modern Data Engineering for AI Systems (SDA-DSC-214)** · SDAIA Academy · Campus Energy Pulse challenge.
 
-| File or folder | Contents |
-| --- | --- |
-| [`energy/`](energy/) | Data generator, batch runner, validation rules and Spark table logic. |
-| [`tests/`](tests/) | Python rule tests, six acceptance scenarios and the small reference fixture. |
-| [`evidence/`](evidence/) | [Batch reports](evidence/batch_reports.json), [daily report](evidence/building_energy_daily.json), [feature sample](evidence/energy_features_sample.json), [quarantine sample](evidence/quarantine_sample.json) and [spike trace](evidence/trace.json). |
-| [Data dictionary](DATA_DICTIONARY.md) | Fields, units, counting rules and table keys. |
+The recorded outputs were verified against commit [`e79719e`](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse/commit/e79719eea0b15ae7dc3835c92b6e0979525f078c).
 
-The recorded evidence was produced from source commit [`f827b57`](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse/commit/f827b5796dc158752a38c9337c80ab169187584a). Generated data and full Delta tables stay under `work/`.
-
-**AI assistance** · ChatGPT assisted with the implementation, documentation and tests, and executed the verification runs. The Arabic walkthrough explains how to inspect and rerun the reference case.
+**AI assistance** · ChatGPT assisted with implementation, documentation, and verification, including running the Python rule tests, acceptance scenarios, and demo notebook. The Arabic walkthrough shows how to inspect and rerun the reference case.
