@@ -1,5 +1,6 @@
 """Focused tests of Python transformation rules."""
 
+import sys
 import unittest
 from datetime import date
 
@@ -23,6 +24,7 @@ class RulesTest(unittest.TestCase):
             ({"kwh": False}, "invalid_kwh"), ({"meter_id": "?"}, "unknown_meter"),
             ({"interval_start": "2026-11-23T07:01:00Z"}, "unaligned_interval"),
             ({"interval_start": "2026-11-23T07:00:00"}, "invalid_timestamp"),
+            ({"interval_start": "0001-01-01T00:00:00+01:00"}, "invalid_timestamp"),
             ({"received_at": "2026-11-23T07:14:00Z"}, "invalid_receive_time"),
             ({"received_at": "2026-11-23T08:00:01Z"}, "invalid_receive_time"),
             ({"interval_start": "2026-11-22T07:00:00Z"}, "interval_outside_observation_days"),
@@ -33,6 +35,12 @@ class RulesTest(unittest.TestCase):
                     validate({**self.fields, **changes}, self.meters, self.start, self.end, timestamp(self.clock)),
                     expected,
                 )
+
+    def test_oversized_json_number_is_rejected(self):
+        previous_limit = sys.get_int_max_str_digits()
+        self.addCleanup(sys.set_int_max_str_digits, previous_limit)
+        sys.set_int_max_str_digits(640)
+        self.assertIsNone(parse_line('{"kwh":' + "9" * 641 + "}"))
 
     def test_immutable_revision(self):
         alternate_zone = {**self.fields, "event_id": "repeat-reading", "interval_start": "2026-11-23T10:00:00+03:00"}

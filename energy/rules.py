@@ -16,7 +16,10 @@ def timestamp(value):
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("time zone is required")
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError as error:
+        raise ValueError("timestamp is outside the UTC range") from error
 
 
 def reading_key(row):
@@ -126,5 +129,5 @@ def classify(raw_rows, prior_revisions, seen_ids, meters, start, end, batch):
 def parse_line(line):
     try:
         return json.loads(line)
-    except (json.JSONDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         return None
