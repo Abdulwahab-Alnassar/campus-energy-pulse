@@ -121,5 +121,3 @@ python -m tests.acceptance --work work/acceptance-run --evidence work/acceptance
 **Modern Data Engineering for AI Systems (SDA-DSC-214)** · SDAIA Academy · Campus Energy Pulse challenge.
 
 The recorded outputs were verified against commit [`e79719e`](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse/commit/e79719eea0b15ae7dc3835c92b6e0979525f078c).
-
-**AI assistance** · ChatGPT assisted with implementation, documentation, and verification, including running the Python rule tests, acceptance scenarios, and demo notebook. The Arabic walkthrough shows how to inspect and rerun the reference case.
